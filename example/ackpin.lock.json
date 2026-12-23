@@ -1,0 +1,23 @@
+{
+  "receipts": [
+    {
+      "consumer": "agent",
+      "path": "api.md",
+      "sha256": "96f8232cc49a8b9c9d008fed6532d2dc97aa754842887170d012093a841a99aa",
+      "source": "api"
+    },
+    {
+      "consumer": "docs",
+      "path": "api.md",
+      "sha256": "30b9f511735f4eb1df9985a83da5c5c254282ed7360991ab4bec9527938df8c7",
+      "source": "api"
+    },
+    {
+      "consumer": "docs",
+      "path": "format.md",
+      "sha256": "a7c4e1a5b91354474182a539b8d0688bc466277ac10cf6a74fabb159f60a1809",
+      "source": "format"
+    }
+  ],
+  "version": 1
+}

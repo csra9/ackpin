@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "sources": {
+    "api": {"path": "api.md", "consumers": ["docs", "agent"]},
+    "format": {"path": "format.md", "consumers": ["docs"]}
+  }
+}
