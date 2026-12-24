@@ -11,11 +11,11 @@ Ackpin compares each declared **source → consumer** pair against a versioned r
 ## Install
 
 ~~~sh
-pipx install ackpin             # the ackpin command, isolated
-python -m pip install ackpin    # or inside a project environment
+pipx install git+https://github.com/csra9/ackpin@v0.2.0             # the ackpin command, isolated
+python -m pip install git+https://github.com/csra9/ackpin@v0.2.0    # or inside a project environment
 ~~~
 
-You can also copy [ackpin.py](https://github.com/csra9/ackpin/blob/main/ackpin.py) into your repository, keep the [license](https://github.com/csra9/ackpin/blob/main/LICENSE) and run `python ackpin.py`. After installing, `python -m ackpin` works too. It is the same code in every case. It needs no account, API key or network access, and it sends no usage data.
+You can also copy [ackpin.py](https://github.com/csra9/ackpin/blob/main/ackpin.py) into your repository, keep the [license](https://github.com/csra9/ackpin/blob/main/LICENSE) and run `python ackpin.py`. After installing, `python -m ackpin` works too. It is the same code in every case. Ackpin is not on PyPI. Running it needs no account, API key or network access, and it sends no usage data.
 
 ## Try it in one minute
 
