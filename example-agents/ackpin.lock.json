@@ -1,0 +1,23 @@
+{
+  "receipts": [
+    {
+      "consumer": "agents-md",
+      "path": "shared/errors.md",
+      "sha256": "21586e2724fec3d441e5908b6b841b57e09cf2224053d9e0cfee830e51407ccd",
+      "source": "errors"
+    },
+    {
+      "consumer": "claude-md",
+      "path": "shared/errors.md",
+      "sha256": "fdcf374020e2f235cbbf3a899ea3bfa014b31862f97770c571d9ba37ceec6c55",
+      "source": "errors"
+    },
+    {
+      "consumer": "error-skill",
+      "path": "shared/errors.md",
+      "sha256": "21586e2724fec3d441e5908b6b841b57e09cf2224053d9e0cfee830e51407ccd",
+      "source": "errors"
+    }
+  ],
+  "version": 1
+}

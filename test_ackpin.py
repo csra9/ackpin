@@ -156,6 +156,16 @@ class AckpinTests(unittest.TestCase):
         self.ack()
         self.run_cli("check", "--consumer", "agent")
 
+    def test_agent_instruction_example(self):
+        self.root = self.root.parent / "agents"
+        shutil.copytree(Path(__file__).parent / "example-agents", self.root)
+        rows = json.loads(self.run_cli("check", "--json", code=1))
+        self.assertEqual({"claude-md": "current", "agents-md": "stale", "error-skill": "stale"},
+                         {row["consumer"]: row["status"] for row in rows})
+        (self.root / "shared/errors.md").write_bytes(b"changed again\n")
+        rows = json.loads(self.run_cli("check", "--json", code=1))
+        self.assertEqual({"stale"}, {row["status"] for row in rows})
+
 
 if __name__ == "__main__":
     unittest.main()

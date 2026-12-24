@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "sources": {
+    "errors": {
+      "path": "shared/errors.md",
+      "consumers": ["claude-md", "agents-md", "error-skill"]
+    }
+  }
+}

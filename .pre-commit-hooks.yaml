@@ -1,0 +1,7 @@
+- id: ackpin
+  name: ackpin check
+  description: Fail when a consumer of a shared file needs a new review.
+  entry: ackpin check
+  language: python
+  pass_filenames: false
+  always_run: true

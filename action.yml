@@ -1,0 +1,19 @@
+name: Ackpin check
+description: Fail when a consumer of a shared file has not been reviewed against its current content.
+inputs:
+  root:
+    description: Directory that contains ackpin.json.
+    default: "."
+  consumer:
+    description: Check only this consumer. Leave empty to check all of them.
+    default: ""
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        ACKPIN_ROOT: ${{ inputs.root }}
+        ACKPIN_CONSUMER: ${{ inputs.consumer }}
+      run: |
+        py=$(command -v python || command -v python3) || { echo "ackpin: Python 3.10+ is required" >&2; exit 2; }
+        "$py" -I -B "$GITHUB_ACTION_PATH/ackpin.py" --root "$ACKPIN_ROOT" check ${ACKPIN_CONSUMER:+--consumer "$ACKPIN_CONSUMER"}

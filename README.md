@@ -8,6 +8,15 @@ Ackpin compares each declared **source → consumer** pair against a versioned r
 
 **Python 3.10+ · Single file · Standard library · Offline · MIT**
 
+## Install
+
+~~~sh
+pipx install ackpin             # the ackpin command, isolated
+python -m pip install ackpin    # or inside a project environment
+~~~
+
+You can also copy [ackpin.py](https://github.com/csra9/ackpin/blob/main/ackpin.py) into your repository, keep the [license](https://github.com/csra9/ackpin/blob/main/LICENSE) and run `python ackpin.py`. It is the same code in every case. It needs no account, API key or network access, and it sends no usage data.
+
 ## Try it in one minute
 
 From a checkout of this repository, run the example. On Windows, `py -3` also works in place of `python`.
@@ -24,7 +33,7 @@ current  api -> docs   30b9f511…
 current  format -> docs  a7c4e1a5…
 ~~~
 
-Exit code **1** is intentional. The [sample contract](example/api.md) now requires a timestamp. In this fictional example, the agent receipt still points to a version that required only a request ID. The docs team has already acknowledged the change.
+Exit code **1** is intentional. The [sample contract](https://github.com/csra9/ackpin/blob/main/example/api.md) now requires a timestamp. In this fictional example, the agent receipt still points to a version that required only a request ID. The docs team has already acknowledged the change.
 
 ~~~sh
 python ackpin.py --root example check --consumer docs
@@ -42,11 +51,10 @@ All three pairs should now be current. Edit `example/api.md` again and only its 
 
 ## Use it in a project
 
-1. Copy [ackpin.py](ackpin.py) and retain the [license](LICENSE). There is no package installation, hosted service or API key.
-2. Create `ackpin.json` in the directory you want to check. Paths are relative to this directory. Each consumer is a label for a workflow or team that needs its own review.
-3. Run `python ackpin.py check`. Open the source, review how each consumer uses it and update the downstream instructions or code as needed.
-4. For each reviewed pair, run `python ackpin.py ack SOURCE CONSUMER --expect DIGEST` with the full digest from the version you reviewed. A changed digest stops the write. Commit the configuration, any downstream changes and the generated `ackpin.lock.json` together.
-5. In CI, run only `python ackpin.py check`. Require review of configuration and receipt changes. Automatically acknowledging files in CI would defeat the workflow.
+1. Create `ackpin.json` in the directory you want to check. Paths are relative to this directory. Each consumer is a label for a workflow or team that needs its own review.
+2. Run `ackpin check`. Open the source, review how each consumer uses it and update the downstream instructions or code as needed.
+3. For each reviewed pair, run `ackpin ack SOURCE CONSUMER --expect DIGEST` with the full digest from the version you reviewed. A changed digest stops the write. Commit the configuration, any downstream changes and the generated `ackpin.lock.json` together.
+4. In CI, run only the check. Require review of configuration and receipt changes. Automatically acknowledging files in CI would defeat the workflow.
 
 ~~~json
 {
@@ -60,7 +68,44 @@ All three pairs should now be current. Edit `example/api.md` again and only its 
 }
 ~~~
 
-Run from another location with `python path/to/ackpin.py --root path/to/project check`. IDs use lowercase letters, digits, underscores and hyphens, start with a letter or digit, and contain at most 64 characters. Use forward slashes in paths. Normalize line endings across operating systems before recording receipts.
+Run from another location with `ackpin --root path/to/project check`. IDs use lowercase letters, digits, underscores and hyphens, start with a letter or digit, and contain at most 64 characters. Use forward slashes in paths. Normalize line endings across operating systems before recording receipts.
+
+### In CI
+
+As a GitHub Actions step, after checking out your repository. It uses the runner's Python and installs nothing:
+
+~~~yaml
+- uses: csra9/ackpin@v0.2.0
+  with:
+    root: .
+~~~
+
+As a [pre-commit](https://pre-commit.com) hook:
+
+~~~yaml
+- repo: https://github.com/csra9/ackpin
+  rev: v0.2.0
+  hooks:
+    - id: ackpin
+~~~
+
+If `ackpin.json` is not in the repository root, set `root` in the action, or add `entry: ackpin --root path/to/dir check` to the hook.
+
+## Example: shared agent instructions
+
+[example-agents](https://github.com/csra9/ackpin/blob/main/example-agents/ackpin.json) has one error contract and three consumers: a `CLAUDE.md`, an `AGENTS.md` and a skill. The contract now requires `request_id`. `CLAUDE.md` imports the contract, so its reviewer only had to confirm that nothing else needed editing. The other two repeat the old fields in their own words, and no link or import check would notice.
+
+~~~sh
+python ackpin.py --root example-agents check
+~~~
+
+~~~text
+stale    errors -> agents-md  fdcf3740…
+current  errors -> claude-md  fdcf3740…
+stale    errors -> error-skill  fdcf3740…
+~~~
+
+`stale` means "review again", not "wrong". Ackpin does not read the instructions or decide whether they agree. If a consumer can import the shared file and says nothing else about it, prefer the import.
 
 ## What the result means
 
@@ -88,4 +133,6 @@ Run from another location with `python path/to/ackpin.py --root path/to/project 
 python -B -m unittest -v
 ~~~
 
-A hard-link test requires a filesystem that supports creating hard links. See [the project's origins and evidence](ORIGINS.md) for the internal predecessor, a reproducible failure case and remaining limits. The [contribution guide](CONTRIBUTING.md) explains how to report a discrepancy safely.
+A hard-link test requires a filesystem that supports creating hard links. See [the project's origins and evidence](https://github.com/csra9/ackpin/blob/main/ORIGINS.md) for the internal predecessor, a reproducible failure case and remaining limits. The [contribution guide](https://github.com/csra9/ackpin/blob/main/CONTRIBUTING.md) explains how to report a discrepancy safely.
+
+If you use Ackpin in a public repository, an [issue](https://github.com/csra9/ackpin/issues) saying what it caught, or where it got in the way, helps decide what to do next.
