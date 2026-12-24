@@ -4,7 +4,7 @@
 
 Your API guide changed. The docs team reviewed the new wording, but the coding agent's instructions still rely on the old contract. Both links work. Both consumers have a receipt. Only one receipt matches the file on disk.
 
-Ackpin compares each declared **source → consumer** pair against a versioned receipt containing the source path and SHA-256 digest. Use it in pull requests for API contracts, runbooks, schema migrations and agent instructions.
+Ackpin compares each declared **source → consumer** pair against a versioned receipt containing the source path and SHA-256 digest. Use it in pull requests for translated docs, API contracts, runbooks, schema migrations and agent instructions.
 
 **Python 3.10+ · Single file · Standard library · Offline · MIT**
 
@@ -91,6 +91,24 @@ As a [pre-commit](https://pre-commit.com) hook:
 
 If `ackpin.json` is not in the repository root, set `root` in the action, or add `entry: ackpin --root path/to/dir check` to the hook.
 
+## Example: translated README
+
+A translation repeats its original, so it keeps saying what the original no longer says. Declare one consumer per language:
+
+~~~json
+{
+  "version": 1,
+  "sources": {
+    "readme": {
+      "path": "README.md",
+      "consumers": ["ja", "ko", "zh-cn"]
+    }
+  }
+}
+~~~
+
+When `README.md` changes, every language becomes `stale`. Each translator reviews the diff and runs `ackpin ack readme ja --expect DIGEST`, also when the change needs no edit in that language. If your translations are always edited together with the original, comparing their last commits in Git is enough and you do not need Ackpin.
+
 ## Example: shared agent instructions
 
 [example-agents](https://github.com/csra9/ackpin/blob/main/example-agents/ackpin.json) has one error contract and three consumers: a `CLAUDE.md`, an `AGENTS.md` and a skill. The contract now requires `request_id`. `CLAUDE.md` imports the contract, so its reviewer only had to confirm that nothing else needed editing. The other two repeat the old fields in their own words, and no link or import check would notice.
@@ -105,7 +123,7 @@ current  errors -> claude-md  fdcf3740…
 stale    errors -> error-skill  fdcf3740…
 ~~~
 
-`stale` means "review again", not "wrong". Ackpin does not read the instructions or decide whether they agree. If a consumer can import the shared file and says nothing else about it, prefer the import.
+`stale` means "review again", not "wrong". Ackpin does not read the instructions or decide whether they agree. If a consumer only links to or imports the shared file and does not repeat what it says, there is little to go stale and you may not need a receipt for it.
 
 ## What the result means
 
