@@ -1,4 +1,4 @@
-"""Track which consumers have acknowledged the current bytes of a shared file."""
+"""Track which consumers have acknowledged the current content of a shared file."""
 import argparse
 import hashlib
 import json
@@ -107,11 +107,15 @@ def receipts(root):
 
 
 def digest(root, path):
-    return hashlib.sha256(read(root, path)).hexdigest()
+    data = read(root, path)
+    if b"\0" not in data:
+        # Git can check the same text out with CRLF on one machine and LF on another.
+        data = data.replace(b"\r\n", b"\n")
+    return hashlib.sha256(data).hexdigest()
 
 
 def compare(expected, saved, current):
-    """Compare exact pairs, paths and bytes. Counts alone cannot establish coverage."""
+    """Compare exact pairs, paths and digests. Counts alone cannot establish coverage."""
     results = []
     for pair in sorted(expected.keys() | saved.keys()):
         old = saved.get(pair)

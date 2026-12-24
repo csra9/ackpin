@@ -15,7 +15,7 @@ pipx install ackpin             # the ackpin command, isolated
 python -m pip install ackpin    # or inside a project environment
 ~~~
 
-You can also copy [ackpin.py](https://github.com/csra9/ackpin/blob/main/ackpin.py) into your repository, keep the [license](https://github.com/csra9/ackpin/blob/main/LICENSE) and run `python ackpin.py`. It is the same code in every case. It needs no account, API key or network access, and it sends no usage data.
+You can also copy [ackpin.py](https://github.com/csra9/ackpin/blob/main/ackpin.py) into your repository, keep the [license](https://github.com/csra9/ackpin/blob/main/LICENSE) and run `python ackpin.py`. After installing, `python -m ackpin` works too. It is the same code in every case. It needs no account, API key or network access, and it sends no usage data.
 
 ## Try it in one minute
 
@@ -68,7 +68,7 @@ All three pairs should now be current. Edit `example/api.md` again and only its 
 }
 ~~~
 
-Run from another location with `ackpin --root path/to/project check`. IDs use lowercase letters, digits, underscores and hyphens, start with a letter or digit, and contain at most 64 characters. Use forward slashes in paths. Normalize line endings across operating systems before recording receipts.
+Run from another location with `ackpin --root path/to/project check`. IDs use lowercase letters, digits, underscores and hyphens, start with a letter or digit, and contain at most 64 characters. Use forward slashes in paths. In text files, CRLF and LF line endings count as the same content, so a Windows checkout and a Linux CI job agree. Files that contain a NUL byte are compared byte for byte.
 
 ### In CI
 
@@ -111,9 +111,9 @@ stale    errors -> error-skill  fdcf3740…
 
 | Status | Meaning | Next step |
 |---|---|---|
-| `current` | ID pair, path and file bytes match the receipt | No change detected |
+| `current` | ID pair, path and content match the receipt | No change detected |
 | `pending` | Declared pair has no receipt | Review that consumer |
-| `stale` | Path or bytes differ | Inspect the diff and review again |
+| `stale` | Path or content differs | Inspect the diff and review again |
 | `missing` | Declared file cannot be found | Restore or correct the path |
 | `orphan` | A recorded pair is no longer declared | Verify the removal, then delete only the obsolete receipt in a reviewed change |
 
@@ -122,7 +122,7 @@ stale    errors -> error-skill  fdcf3740…
 ## Boundaries
 
 - Receipts are editable statements. They cannot establish who reviewed a change, whether anyone understood it, or whether the consumer actually adopted it. Use your repository's review controls for accountability.
-- Ackpin checks the current snapshot. A file that changed and reverted to identical bytes matches again. It does not inspect Git history or infer undeclared dependencies.
+- Ackpin checks the current snapshot. A file that changed and reverted to the same content matches again. It does not inspect Git history or infer undeclared dependencies.
 - Run in a trusted, stable working directory. The reader rejects parent traversal, linked entries below the root, multiple hard links and files over 8 MiB. This is not a sandbox against concurrent filesystem manipulation. Do not run untrusted pull request code with secrets.
 - A write uses a temporary file and replacement. If a crash leaves `.ackpin.tmp`, inspect it and confirm no writer is active before removing it. Never commit the temporary file.
 - Receipts contain paths and digests. Keep private manifests and sensitive source references out of public repositories.

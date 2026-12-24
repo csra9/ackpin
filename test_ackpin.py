@@ -156,6 +156,22 @@ class AckpinTests(unittest.TestCase):
         self.ack()
         self.run_cli("check", "--consumer", "agent")
 
+    def test_line_endings_do_not_make_text_stale(self):
+        self.ack()
+        lf = self.api.read_bytes()
+        self.assertNotIn(b"\r", lf)
+        self.api.write_bytes(lf.replace(b"\n", b"\r\n"))
+        self.run_cli("check")
+        self.ack()
+        self.api.write_bytes(lf.replace(b"\n", b"\r\n") + b"new rule\r\n")
+        self.run_cli("check", code=1)
+
+    def test_binary_line_endings_still_count(self):
+        self.api.write_bytes(b"\0a\n")
+        unix = ap.digest(self.root, "api.md")
+        self.api.write_bytes(b"\0a\r\n")
+        self.assertNotEqual(unix, ap.digest(self.root, "api.md"))
+
     def test_agent_instruction_example(self):
         self.root = self.root.parent / "agents"
         shutil.copytree(Path(__file__).parent / "example-agents", self.root)
